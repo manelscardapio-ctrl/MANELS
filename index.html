@@ -512,6 +512,7 @@ body{background:#FAF6EE;}
 .add-fixo .price-preview{margin:0 0 .4rem;}
 </style>
 
+<link rel="manifest" href="/manifest.json">
 </head>
 <body>
 
@@ -2246,8 +2247,8 @@ function selectPizzaSize(size){
 
 const PIZZA_STYLE_HINTS = {
   1: 'Pizza inteira: 1 sabor só, do início ao fim.',
-  2: 'Meio a meio: escolha 2 sabores diferentes, um para cada metade. O preço é a média dos dois sabores escolhidos.',
-  3: '3 sabores: escolha 3 sabores diferentes, um para cada terço da pizza (disponível só nos tamanhos maiores). O preço é a média dos três sabores escolhidos.'
+  2: 'Meio a meio: um sabor para cada metade (pode repetir). O preço é a média das duas partes.',
+  3: '3 sabores: um sabor para cada terço, pode repetir (só nos tamanhos maiores). O preço é a média das três partes.'
 };
 
 function selectPizzaStyle(n){
@@ -4294,6 +4295,7 @@ wzRender();
   }, true);
 })();
 </script>
-<script src="chat-pedido.js"></script>
+<script src="chat-pedido.js?v=3"></script>
+<script src="instalar.js"></script>
 </body>
 </html>
