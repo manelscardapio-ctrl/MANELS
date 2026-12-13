@@ -144,7 +144,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_ockSNlwXiqu24_AaNX6tYQ_lQPQSv_7";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const params = new URLSearchParams(window.location.search);
-const token = params.get('token');
+let token = params.get('token');
+const codigo = params.get('c'); // link que veio dentro da comanda
 
 let linkAtual = null;
 let pedidoAtual = null;
@@ -157,6 +158,17 @@ function mostrarEstado(id){
 }
 
 async function iniciar(){
+  if(codigo){
+    const { data, error } = await supabaseClient.rpc('link_avaliacao_por_codigo', { p_codigo: codigo });
+    if(error || data !== 'ok'){
+      document.getElementById('msg-invalido').textContent = data === 'aguardando'
+        ? 'Seu pedido ainda não foi finalizado. Abra este mesmo link depois de receber. 🍕'
+        : 'Não foi possível abrir esse link de avaliação.';
+      mostrarEstado('estado-invalido');
+      return;
+    }
+    token = codigo;
+  }
   if(!token){
     document.getElementById('msg-invalido').textContent = 'Link inválido — falta o código de avaliação.';
     mostrarEstado('estado-invalido');
