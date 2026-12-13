@@ -22,6 +22,9 @@
 <meta property="og:image:width" content="500">
 <meta property="og:image:height" content="500">
 <meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Restaurant","name":"Manel's Pizzaria","url":"https://www.manelspizzaria.com.br/","image":"https://www.manelspizzaria.com.br/logo-manels.jpg","telephone":"+55-88-99218-2784","servesCuisine":"Pizza","address":{"@type":"PostalAddress","streetAddress":"Rua Joaquim Soares da Silva, 641, Centro","addressCountry":"BR"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday","Sunday"],"opens":"18:00","closes":"21:00"}]}
+</script>
 <link rel="preload" as="image" href="splash-logo.webp">
 <link rel="preload" as="image" href="splash-pizza.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -64,6 +67,8 @@ a{color:inherit;}
 .hero{padding:1.6rem 0 .4rem; text-align:left;}
 .hero h1{font-size:clamp(22px,6vw,28px); letter-spacing:-.01em;}
 .hero p{color:var(--ink-soft); font-size:15px; margin-top:.35rem; max-width:440px;}
+.atalhos{display:flex; flex-wrap:wrap; gap:.5rem; margin:0 0 .9rem;}
+.atalhos button{font:inherit; font-size:14px; font-weight:700; color:#174D33; background:#fff; border:1.5px solid #E9DCCB; border-radius:999px; min-height:44px; padding:.5rem 1rem; cursor:pointer;}
 .hero-meta{display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.85rem;}
 .hero-meta-item{font-size:12.5px; font-weight:600; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:.35rem .7rem;}
 
@@ -575,7 +580,7 @@ body{background:#FAF6EE;}
   var ABRE_H = 18, FECHA_H = 21;         // PADRÃO: das 18h às 21h. O horário real vem do admin (Horário de Funcionamento)
   var FUSO = 'America/Fortaleza';
   var PERMITIR_ENCOMENDA_FECHADO = true; // true = mostra o link "Ver o cardápio e encomendar para depois"
-  var TEMPO_MINIMO_MS = 2000;           // a tela de carregamento fica no mínimo 2 segundos
+  var TEMPO_MINIMO_MS = 700;            // a tela de carregamento fica no mínimo 0,7 segundo
   var TEMPO_MAXIMO_MS = 5000;            // segurança: nunca prende o cliente na tela de carregamento
   var WA = 'https://wa.me/5588992182784?text=' + encodeURIComponent('Olá! Vi que vocês estão fechados e queria tirar uma dúvida.');
 
@@ -718,6 +723,7 @@ body{background:#FAF6EE;}
     <div class="carrossel-dots" id="carrossel-dots"></div>
   </div>
   <h2 class="rd-titulo">O que vai pedir?</h2>
+  <div class="atalhos" id="atalhos"></div>
   <div class="rd-cats">
     <div class="rd-cat" onclick="openModal('pizzas')"><div class="rd-foto" id="rd-foto-pizza" role="img" aria-label="Pizzas" style="background-image:url(cat-pizzas.webp)"></div><div class="rd-in"><div class="rd-n">Pizzas <i>→</i></div><div class="rd-s">Monte a sua</div></div></div>
     <div class="rd-cat" onclick="openModal('calzones')"><div class="rd-foto" data-categoria="calzone" role="img" aria-label="Calzones" style="background-image:url(cat-calzones.webp)"></div><div class="rd-in"><div class="rd-n">Calzones <i>→</i></div><div class="rd-s">Escolha o sabor</div></div></div>
@@ -4333,7 +4339,7 @@ wzRender();
   }, true);
 })();
 </script>
-<script src="chat-pedido.js?v=3"></script>
-<script src="instalar.js"></script>
+<script src="chat-pedido.js?v=4"></script>
+<script src="instalar.js?v=2"></script>
 </body>
 </html>
