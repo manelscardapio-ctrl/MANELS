@@ -4,8 +4,7 @@
   const b = document.createElement('button');
   b.type = 'button';
   b.textContent = '📲 Baixar app';
-  b.style.cssText = 'position:fixed;left:14px;bottom:84px;z-index:80;background:#A8532B;color:#fff;border:0;border-radius:30px;padding:.8rem 1.1rem;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer';
-  document.body.appendChild(b);
+  document.getElementById('atalhos').appendChild(b); // junto do cardápio, sem cobrir os cartões
 
   let convite = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; });
