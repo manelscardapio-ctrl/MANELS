@@ -488,6 +488,25 @@ body{background:#FAF6EE;}
 #modal-checkout.wz-p1 #cart-fee-line, #modal-checkout.wz-p1 .summary-total{display:none !important;}
 .geo-guia{padding:.55rem .8rem !important; text-align:left !important; background:#fff !important; border:1px solid #E9DCCB !important;}
 .geo-guia-texto{font-size:14.5px !important;}
+
+/* ===== Checkout em 4 telas: blocos separados e botão único ===== */
+#modal-checkout .wz-card{background:#fff; border:1px solid #E9DCCB; border-radius:14px; padding:14px 14px 2px; margin:0 0 12px;}
+#modal-checkout .wz-card-t{font-size:15px; font-weight:800; color:#174D33; margin:0 0 12px;}
+#modal-checkout .wz-card .field-group:last-child{margin-bottom:12px;}
+#modal-checkout .rec-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:12px;}
+#modal-checkout .rec-btn{min-height:66px; border:1.5px solid #E9DCCB; border-radius:12px; background:#fff; color:#2B2118; font-family:inherit; font-weight:700; font-size:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:8px 4px; cursor:pointer;}
+#modal-checkout .rec-btn small{font-size:12px; font-weight:600; color:#7A6A5A;}
+#modal-checkout .rec-btn.active{background:#174D33; border-color:#174D33; color:#fff;}
+#modal-checkout .rec-btn.active small{color:#CFE3D7;}
+#modal-checkout #zona-field, #modal-checkout #taxa-info, #modal-checkout #geo-guia{display:none !important;}
+#modal-checkout .geo-btn-main{padding:.8rem; font-size:14.5px; background:#fff; color:#174D33; border:1.5px solid #174D33;}
+#modal-checkout .geo-btn-main.ok{background:#fff; color:#174D33; border-color:#E9DCCB;}
+#modal-checkout .geo-confirma{padding:.6rem .8rem; font-size:14.5px;}
+#modal-checkout .wz-link{background:none; border:none; color:#A8532B; font-family:inherit; font-weight:800; font-size:14px; text-decoration:underline; padding:.5rem 0; margin:0 0 .5rem; cursor:pointer; display:block;}
+#modal-checkout #pay-mode-row{display:none;}
+#modal-checkout .pay-row .opt-btn{flex:1 1 calc(50% - .25rem);}
+#modal-checkout .total-pagar{margin:0 0 12px;}
+#modal-checkout #wz-revisao{margin-bottom:4px;}
 </style>
 
 <style id="fix-fotos-sem-corte">
@@ -1000,11 +1019,11 @@ body{background:#FAF6EE;}
     </div>
     <div class="modal-body">
       <div class="wz-progress" id="wz-progress">
-        <span class="wz-step-count" id="wz-contador">Passo 1 de 7</span>
+        <span class="wz-step-count" id="wz-contador">Passo 1 de 4</span>
         <h3 class="wz-step-title" id="wz-titulo">Confira seus itens</h3>
         <div class="wz-bar" id="wz-bar"></div>
       </div>
-            <section class="section" id="carrinho" data-wstep="1 7">
+            <section class="section" id="carrinho" data-wstep="1">
 
     <div class="section-head">
       <div class="stop-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1"/><circle cx="17" cy="20" r="1"/><path d="M3 4h2l2.3 11.4a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.6L20 8H6"/></svg></div>
@@ -1019,23 +1038,7 @@ body{background:#FAF6EE;}
         </div>
       </div>
       <div id="cart-items" data-wstep="1"></div>
-      <div class="complement-toggle" data-wstep="7" style="cursor:default; justify-content:space-between; flex-wrap:wrap;">
-        <span>Quer <b>Ketchup</b>? <br><small>O 1º é grátis · a partir do 2º, + R$ 0,50 cada</small></span>
-        <div class="stepper">
-          <button class="step-btn" onclick="changeKetchupQty(-1)">-</button>
-          <span class="step-val" id="ketchup-qty">0</span>
-          <button class="step-btn" onclick="changeKetchupQty(1)">+</button>
-        </div>
-      </div>
-      <div class="complement-toggle" data-wstep="7" style="cursor:default; justify-content:space-between; flex-wrap:wrap;">
-        <span>Quer <b>Maionese Temperada</b>? <br><small>A 1ª é grátis · a partir da 2ª, + R$ 1,00 cada</small></span>
-        <div class="stepper">
-          <button class="step-btn" onclick="changeMaioneseQty(-1)">-</button>
-          <span class="step-val" id="maionese-qty">0</span>
-          <button class="step-btn" onclick="changeMaioneseQty(1)">+</button>
-        </div>
-      </div>
-      <div id="cart-summary" data-wstep="1 7" style="display:none;">
+      <div id="cart-summary" data-wstep="1" style="display:none;">
         <div class="summary-line"><span>Subtotal:</span><span id="cart-subtotal">R$ 0,00</span></div>
         <div class="summary-line" id="cart-fee-line" style="display:none;"><span>Taxa de Entrega:</span><span id="cart-fee">R$ 0,00</span></div>
         <div class="summary-line" id="cart-ketchup-line" style="display:none;"><span>Ketchup (adicionais):</span><span id="cart-ketchup">R$ 0,00</span></div>
@@ -1043,12 +1046,12 @@ body{background:#FAF6EE;}
         <div class="summary-line" id="cart-cupom-line" style="display:none; color:var(--forest-dark);"><span>🏷️ Cupom:</span><span id="cart-cupom">-R$ 0,00</span></div>
         <div class="summary-line" id="cart-desconto-line" style="display:none; color:var(--forest-dark);"><span>🎁 Desconto (pontos):</span><span id="cart-desconto">-R$ 0,00</span></div>
         <div class="summary-total"><span>TOTAL:</span><span id="cart-total">R$ 0,00</span></div>
-        <div class="cart-dica-taxa">A taxa de entrega (se houver) aparece no próximo passo — retirando no balcão não há taxa.</div>
       </div>
     </div>
   
       </section>
-      <section class="section" id="finalizar" data-wstep="2 3 4 5 6 7 8" style="margin-top:1.6rem; padding-top:1.4rem; border-top:1px dashed var(--line);">
+      <section class="section" id="finalizar" data-wstep="2 3 4" style="margin-top:1.6rem; padding-top:1.4rem; border-top:1px dashed var(--line);">
+
 
     <div class="section-head">
       <div class="stop-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></svg></div>
@@ -1056,96 +1059,96 @@ body{background:#FAF6EE;}
     </div>
 
     <div class="panel">
-      
-      <div id="login-widget" data-wstep="5" style="margin-bottom:14px;">
-        <button type="button" id="login-btn-entrar" onclick="entrarComGoogleIndex()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; background:#fff; color:#3c4043; border:1px solid #dadce0; border-radius:10px; padding:11px 16px; font-size:14px; font-weight:600; font-family:'Roboto',Arial,sans-serif; cursor:pointer; box-shadow:0 1px 2px rgba(0,0,0,.08);">
-          <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.97 10.72c-.18-.54-.28-1.12-.28-1.72s.1-1.18.28-1.72V4.95H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.59-2.59C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
-          <span>Entrar com Google <span style="font-weight:400; opacity:.8;">— salva seus dados pra próxima compra</span></span>
-        </button>
-        <div id="login-logado" style="display:none; align-items:center; justify-content:space-between; gap:8px; background:rgba(31,110,72,.08); border-radius:10px; padding:10px 12px;">
-          <span>👋 Olá, <b id="login-nome-usuario"></b>! <span id="login-pontos-usuario" style="opacity:.75; font-size:.85rem;"></span></span>
-          <button type="button" onclick="sairDoLogin()" style="border:none; background:none; color:var(--rust); font-weight:bold; cursor:pointer; font-size:.8rem;">Sair</button>
+
+      <div id="wz-revisao" data-wstep="4"></div>
+
+      <!-- TELA 2: dados, como receber, endereço -->
+      <div class="wz-card" data-wstep="2">
+        <div class="wz-card-t">Seus dados</div>
+        <div id="login-widget" style="margin-bottom:12px;">
+          <button type="button" id="login-btn-entrar" onclick="entrarComGoogleIndex()" style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px; background:#fff; color:#3c4043; border:1px solid #dadce0; border-radius:10px; padding:9px 14px; font-size:13.5px; font-weight:600; font-family:'Roboto',Arial,sans-serif; cursor:pointer;">
+            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84c-.21 1.13-.84 2.08-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.81.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33C2.44 15.98 5.48 18 9 18z"/><path fill="#FBBC05" d="M3.97 10.72c-.18-.54-.28-1.12-.28-1.72s.1-1.18.28-1.72V4.95H.96C.35 6.17 0 7.55 0 9s.35 2.83.96 4.05l3.01-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.59-2.59C13.46.89 11.43 0 9 0 5.48 0 2.44 2.02.96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z"/></svg>
+            <span>Entrar com Google</span>
+          </button>
+          <div id="login-logado" style="display:none; align-items:center; justify-content:space-between; gap:8px; background:rgba(31,110,72,.08); border-radius:10px; padding:10px 12px;">
+            <span>👋 Olá, <b id="login-nome-usuario"></b>! <span id="login-pontos-usuario" style="opacity:.75; font-size:.85rem;"></span></span>
+            <button type="button" onclick="sairDoLogin()" style="border:none; background:none; color:var(--rust); font-weight:bold; cursor:pointer; font-size:.8rem;">Sair</button>
+          </div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Nome *</span>
+          <input type="text" id="chk-nome" placeholder="Seu nome" oninput="this.classList.remove('field-error')" />
+        </div>
+        <div class="field-group">
+          <span class="field-label">Telefone *</span>
+          <input type="tel" id="chk-telefone" placeholder="(88) 9 0000-0000" oninput="this.classList.remove('field-error')" />
         </div>
       </div>
-      <div class="field-group" data-wstep="5">
-        <span class="field-label">Nome completo *</span>
-        <input type="text" id="chk-nome" placeholder="Seu nome" oninput="this.classList.remove('field-error')" />
-      </div>
-      <div class="field-group" data-wstep="5">
-        <span class="field-label">Telefone *</span>
-        <input type="tel" id="chk-telefone" placeholder="(88) 9 0000-0000" oninput="this.classList.remove('field-error')" />
-      </div>
 
-      <span class="field-label" data-wstep="2">Como você vai receber o pedido? *</span>
-      <div class="fulfill-row" data-wstep="2">
-        <button class="fulfill-btn active" id="fulfill-entrega" onclick="selectFulfillment('entrega')">🛵 Entregar</button>
-        <button class="fulfill-btn" id="fulfill-retirada" onclick="selectFulfillment('retirada')">🏠 Retirar no Balcão</button>
-      </div>
-      <div class="taxa-info" id="taxa-info" data-wstep="2"></div>
-      <div id="retirada-note" class="note-box" data-wstep="2" style="display:none;">
-        <b>Retire seu pedido em:</b> Rua Joaquim Soares da Silva, 641, Centro — sempre grátis.
-      </div>
-
-      <div id="zona-field" class="field-group" data-wstep="3">
-        <span class="field-label">Onde será a entrega? *</span>
-        <div class="fulfill-row" id="zona-row">
-          <button class="fulfill-btn active" id="zona-cidade" onclick="selectDeliveryZone('cidade')">🏙️ Na cidade</button>
-          <button class="fulfill-btn" id="zona-sitio" onclick="selectDeliveryZone('sitio')">🌾 No sítio</button>
+      <div class="wz-card" data-wstep="2">
+        <div class="wz-card-t">Como receber</div>
+        <div class="rec-row">
+          <button type="button" class="rec-btn active" id="rec-cidade" onclick="selectReceber('cidade')"><span>🏙️ Cidade</span><small id="rec-fee-cidade"></small></button>
+          <button type="button" class="rec-btn" id="rec-sitio" onclick="selectReceber('sitio')"><span>🌾 Sítio</span><small id="rec-fee-sitio"></small></button>
+          <button type="button" class="rec-btn" id="rec-retirada" onclick="selectReceber('retirada')"><span>🏠 Retirar</span><small id="rec-fee-retirada">Sem taxa</small></button>
         </div>
-        <div class="note-box" id="entrega-note"></div>
+        <div id="retirada-note" class="note-box" style="display:none;">Retire em: Rua Joaquim Soares da Silva, 641, Centro</div>
+        <!-- controles antigos: continuam aqui, escondidos, porque o resto do código ainda os atualiza -->
+        <div style="display:none;" aria-hidden="true">
+          <div class="fulfill-row">
+            <button class="fulfill-btn active" id="fulfill-entrega" onclick="selectFulfillment('entrega')">🛵 Entregar</button>
+            <button class="fulfill-btn" id="fulfill-retirada" onclick="selectFulfillment('retirada')">🏠 Retirar no Balcão</button>
+          </div>
+          <div id="zona-field" class="field-group">
+            <div class="fulfill-row" id="zona-row">
+              <button class="fulfill-btn active" id="zona-cidade" onclick="selectDeliveryZone('cidade')">🏙️ Na cidade</button>
+              <button class="fulfill-btn" id="zona-sitio" onclick="selectDeliveryZone('sitio')">🌾 No sítio</button>
+            </div>
+            <div class="note-box" id="entrega-note"></div>
+          </div>
+        </div>
       </div>
 
-      <div id="endereco-field" class="field-group" data-wstep="4">
-        <span class="field-label">Endereço para entrega *</span>
-        <div class="geo-guia" id="geo-guia">
-          <div class="geo-guia-texto">Toque no botão e escolha <b>PERMITIR</b>.</div>
-        </div>
-        <div id="geo-actions" style="margin:.3rem 0 .5rem;">
-          <button type="button" class="geo-btn-main" id="geo-btn" onclick="compartilharLocalizacao()">📍 Compartilhar minha localização</button>
+      <div id="endereco-field" class="wz-card" data-wstep="2">
+        <div class="wz-card-t">Endereço</div>
+        <div class="geo-guia" id="geo-guia" style="display:none;"><div class="geo-guia-texto"></div></div>
+        <div id="geo-actions" style="margin:0 0 .6rem;">
+          <button type="button" class="geo-btn-main" id="geo-btn" onclick="compartilharLocalizacao()">📍 Usar minha localização</button>
         </div>
         <div id="geo-status" class="note-box" style="display:none;"></div>
-        <div id="endereco-input-wrap" style="display:none; margin-top:.5rem;">
+        <div id="endereco-input-wrap" style="margin-top:.5rem;">
           <div id="geo-nota" class="geo-nota" style="display:none;"></div>
           <label class="geo-confirma" id="geo-confirma-label" for="chk-confirma-local" style="display:none;">
-            <input type="checkbox" id="chk-confirma-local" onchange="this.parentElement.classList.remove('field-error')">
-            <span>✅ Confirmo que estou <b>no local onde quero receber</b> o pedido.</span>
+            <input type="checkbox" id="chk-confirma-local" checked onchange="this.parentElement.classList.remove('field-error')">
+            <span>Entregar onde estou agora</span>
           </label>
           <span class="field-label">Rua *</span>
           <input type="text" id="chk-rua" maxlength="80" autocomplete="street-address" placeholder="Ex: Rua das Flores - Centro" oninput="this.classList.remove('field-error'); this.dataset.auto='0'; atualizarEnderecoComposto()" />
-          <span class="field-label">Número da casa *</span>
+          <span class="field-label">Número *</span>
           <input type="text" id="chk-numero" inputmode="numeric" maxlength="8" placeholder="Ex: 123" oninput="this.classList.remove('field-error'); this.dataset.auto='0'; atualizarEnderecoComposto()" />
           <label class="geo-semnum"><input type="checkbox" id="chk-sem-numero" onchange="alternarSemNumero()"> Minha casa não tem número</label>
-          <span class="field-label">Ponto de referência *</span>
+          <span class="field-label">Referência *</span>
           <input type="text" id="chk-referencia" maxlength="120" placeholder="Ex: casa azul, em frente à praça" oninput="this.classList.remove('field-error')" />
           <input type="hidden" id="chk-endereco" value="" />
         </div>
       </div>
 
-      <div id="pontos-resgate" data-wstep="6" style="display:none; margin-bottom:12px; background:#fff8ea; border:1px solid #f0d9a0; border-radius:10px; padding:12px;"></div>
-      <div class="field-group" id="cupom-box" data-wstep="6">
-        <span class="field-label">Cupom de desconto</span>
-        <div style="display:flex; gap:8px;">
-          <input type="text" id="cupom-input" placeholder="Digite seu cupom" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase; flex:1; min-width:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();aplicarCupom();}" />
-          <button type="button" id="cupom-btn" onclick="aplicarCupom()" style="padding:0 18px; border:none; border-radius:10px; background:var(--forest-dark); color:#fff; font-weight:700; cursor:pointer;">Aplicar</button>
+      <!-- TELA 3: pagamento -->
+      <div class="wz-card" data-wstep="3">
+        <div class="wz-card-t">Como vai pagar</div>
+        <div id="wz-total-pagar" class="total-pagar"><span>Total</span><b id="wz-total-pagar-valor">R$ 0,00</b></div>
+        <div class="pay-row" id="pay-mode-row">
+          <button type="button" class="opt-btn active" data-paymode="uma" onclick="selectPayMode('uma')">💳 Uma forma</button>
+          <button type="button" class="opt-btn" data-paymode="dividir" onclick="selectPayMode('dividir')">✂️ Dividir em duas formas</button>
         </div>
-        <div id="cupom-msg" style="font-size:.82rem; margin-top:6px; min-height:1em;"></div>
-      </div>
-      <div id="wz-total-pagar" class="total-pagar" data-wstep="6"><span>Total a pagar</span><b id="wz-total-pagar-valor">R$ 0,00</b></div>
-      <span class="field-label" data-wstep="6">Como você vai pagar? *</span>
-      <div class="pay-row" id="pay-mode-row" data-wstep="6">
-        <button type="button" class="opt-btn active" data-paymode="uma" onclick="selectPayMode('uma')">💳 Uma forma</button>
-        <button type="button" class="opt-btn" data-paymode="dividir" onclick="selectPayMode('dividir')">✂️ Dividir em duas formas</button>
-      </div>
-      <div id="pay-single" style="margin-top:.9rem;">
-      <span class="field-label" data-wstep="6">Forma de pagamento *</span>
-      <div class="pay-row" id="pay-row" data-wstep="6">
-        <button class="opt-btn" data-pay="Dinheiro" onclick="selectPayment('Dinheiro')">Dinheiro</button>
-        <button class="opt-btn" data-pay="PIX" onclick="selectPayment('PIX')">PIX</button>
-        <button class="opt-btn" data-pay="Débito" onclick="selectPayment('Débito')">Débito</button>
-        <button class="opt-btn" data-pay="Crédito" onclick="selectPayment('Crédito')">Crédito</button>
-      </div>
-
-      <div id="troco-field" class="field-group" data-wstep="6" style="display:none;">
+        <div id="pay-single">
+          <div class="pay-row" id="pay-row">
+            <button class="opt-btn" data-pay="PIX" onclick="selectPayment('PIX')">PIX</button>
+            <button class="opt-btn" data-pay="Dinheiro" onclick="selectPayment('Dinheiro')">Dinheiro</button>
+            <button class="opt-btn" data-pay="Débito" onclick="selectPayment('Débito')">Débito</button>
+            <button class="opt-btn" data-pay="Crédito" onclick="selectPayment('Crédito')">Crédito</button>
+          </div>
+          <div id="troco-field" class="field-group" style="display:none;">
         <span class="field-label">Vai precisar de troco?</span>
         <div class="pay-row" id="troco-need-row">
           <button type="button" class="opt-btn" data-troco-need="sim" onclick="selectTrocoNeed(true)">Sim</button>
@@ -1157,10 +1160,10 @@ body{background:#FAF6EE;}
           <div id="troco-calc-hint" class="note-box" style="display:none; margin-top:.4rem;"></div>
         </div>
       </div>
-      <div id="pix-note" class="note-box" data-wstep="6" style="display:none;">A chave PIX será enviada pelo nosso WhatsApp assim que recebermos seu pedido.</div>
-      <div id="card-note" class="note-box" data-wstep="6" style="display:none;">Pagamento na entrega/retirada. Levamos a maquininha.</div>
-      </div>
-      <div id="split-box" class="split-box pm-hide" data-wstep="6">
+          <div id="pix-note" class="note-box" style="display:none;">A chave PIX chega pelo WhatsApp.</div>
+          <div id="card-note" class="note-box" style="display:none;">Levamos a maquininha.</div>
+        </div>
+        <div id="split-box" class="split-box pm-hide">
         <span class="field-label">1ª forma de pagamento *</span>
         <div class="pay-row" id="split-a-row">
           <button type="button" class="opt-btn" data-split-a="PIX" onclick="splitSelect('A','PIX')">PIX</button>
@@ -1189,38 +1192,63 @@ body{background:#FAF6EE;}
             <div id="split-troco-hint" class="note-box" style="display:none; margin-top:.4rem;"></div>
           </div>
         </div>
-        <div id="split-pix-note" class="note-box" style="display:none;">A chave PIX será enviada pelo nosso WhatsApp assim que recebermos seu pedido.</div>
-        <div id="split-card-note" class="note-box" style="display:none;">O cartão é pago na entrega/retirada. Levamos a maquininha.</div>
+        <div id="split-pix-note" class="note-box" style="display:none;">A chave PIX chega pelo WhatsApp.</div>
+        <div id="split-card-note" class="note-box" style="display:none;">Levamos a maquininha.</div>
         <div id="split-resumo" class="note-box" style="display:none;"></div>
       </div>
-
-      <div class="field-group" data-wstep="7">
-        <span class="field-label">Observações gerais (opcional)</span>
-        <textarea id="chk-obs" rows="2" placeholder="Ex: sem cebola, tocar a campainha, etc."></textarea>
+        <button type="button" class="wz-link" id="pay-split-link" onclick="selectPayMode(payMode === 'dividir' ? 'uma' : 'dividir')">Dividir em duas formas</button>
       </div>
 
-      <div id="wz-revisao" data-wstep="8"></div>
-      
-      
-
-      <div id="wz-totais" data-wstep="8">
-      <div class="summary-line"><span>Subtotal:</span><span id="chk-subtotal">R$ 0,00</span></div>
-      <div class="summary-line" id="chk-fee-line" style="display:none;"><span>Taxa de Entrega:</span><span id="chk-fee">R$ 0,00</span></div>
-      <div class="summary-line" id="chk-ketchup-line" style="display:none;"><span>Ketchup (adicionais):</span><span id="chk-ketchup">R$ 0,00</span></div>
-      <div class="summary-line" id="chk-maionese-line" style="display:none;"><span>Maionese Temperada (adicionais):</span><span id="chk-maionese">R$ 0,00</span></div>
-      <div class="summary-line" id="chk-cupom-line" style="display:none; color:var(--forest-dark);"><span>🏷️ Cupom:</span><span id="chk-cupom">-R$ 0,00</span></div>
-      <div class="summary-line" id="chk-desconto-line" style="display:none; color:var(--forest-dark);"><span>🎁 Desconto (pontos):</span><span id="chk-desconto">-R$ 0,00</span></div>
-      <div class="summary-total"><span>TOTAL:</span><span id="chk-total">R$ 0,00</span></div>
+      <!-- TELA 4: resumo (itens acima, extras e totais aqui) -->
+      <div class="wz-card" data-wstep="4">
+        <div class="wz-card-t">Adicionar</div>
+        <div class="complement-toggle" style="cursor:default; justify-content:space-between; flex-wrap:wrap; margin:.4rem 0 .7rem;">
+          <span><b>Ketchup</b><br><small>1º grátis · depois + R$ 0,50 cada</small></span>
+          <div class="stepper">
+            <button class="step-btn" onclick="changeKetchupQty(-1)">-</button>
+            <span class="step-val" id="ketchup-qty">0</span>
+            <button class="step-btn" onclick="changeKetchupQty(1)">+</button>
+          </div>
+        </div>
+        <div class="complement-toggle" style="cursor:default; justify-content:space-between; flex-wrap:wrap; margin:.4rem 0 .7rem;">
+          <span><b>Maionese Temperada</b><br><small>1ª grátis · depois + R$ 1,00 cada</small></span>
+          <div class="stepper">
+            <button class="step-btn" onclick="changeMaioneseQty(-1)">-</button>
+            <span class="step-val" id="maionese-qty">0</span>
+            <button class="step-btn" onclick="changeMaioneseQty(1)">+</button>
+          </div>
+        </div>
+        <div id="pontos-resgate" style="display:none; margin-bottom:12px; background:#fff8ea; border:1px solid #f0d9a0; border-radius:10px; padding:12px;"></div>
+        <button type="button" class="wz-link" id="cupom-link" onclick="abrirCupom()">🏷️ Tem cupom?</button>
+        <div class="field-group" id="cupom-box" style="display:none;">
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cupom-input" placeholder="Cupom" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase; flex:1; min-width:0;" onkeydown="if(event.key==='Enter'){event.preventDefault();aplicarCupom();}" />
+            <button type="button" id="cupom-btn" onclick="aplicarCupom()" style="padding:0 18px; border:none; border-radius:10px; background:var(--forest-dark); color:#fff; font-weight:700; cursor:pointer;">Aplicar</button>
+          </div>
+          <div id="cupom-msg" style="font-size:.82rem; margin-top:6px; min-height:1em;"></div>
+        </div>
+        <div class="field-group">
+          <span class="field-label">Observações (opcional)</span>
+          <textarea id="chk-obs" rows="2" placeholder="Ex: sem cebola, tocar a campainha"></textarea>
+        </div>
       </div>
 
-      
+      <div id="wz-totais" data-wstep="4">
+        <div class="summary-line"><span>Subtotal</span><span id="chk-subtotal">R$ 0,00</span></div>
+        <div class="summary-line" id="chk-fee-line" style="display:none;"><span>Entrega</span><span id="chk-fee">R$ 0,00</span></div>
+        <div class="summary-line" id="chk-ketchup-line" style="display:none;"><span>Ketchup (adicionais)</span><span id="chk-ketchup">R$ 0,00</span></div>
+        <div class="summary-line" id="chk-maionese-line" style="display:none;"><span>Maionese Temperada (adicionais)</span><span id="chk-maionese">R$ 0,00</span></div>
+        <div class="summary-line" id="chk-cupom-line" style="display:none; color:var(--forest-dark);"><span>🏷️ Cupom</span><span id="chk-cupom">-R$ 0,00</span></div>
+        <div class="summary-line" id="chk-desconto-line" style="display:none; color:var(--forest-dark);"><span>🎁 Desconto (pontos)</span><span id="chk-desconto">-R$ 0,00</span></div>
+        <div class="summary-total"><span>Total</span><span id="chk-total">R$ 0,00</span></div>
+      </div>
+
     </div>
-  
-      </section>
+  </section>
       <div class="wz-nav-wrap" id="wz-nav-wrap">
         <div class="error-msg" id="chk-error"></div>
-        <button class="wa-btn" id="enviar-pedido-btn" data-wstep="8" onclick="enviarPedido()">📲 Enviar Pedido pelo WhatsApp</button>
-      <div id="wa-fallback" data-wstep="8" style="display:none; margin-top:.6rem; text-align:center;">
+        <button class="wa-btn" id="enviar-pedido-btn" data-wstep="4" onclick="enviarPedido()">📲 Enviar Pedido pelo WhatsApp</button>
+      <div id="wa-fallback" data-wstep="4" style="display:none; margin-top:.6rem; text-align:center;">
         <a id="wa-fallback-link" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:12.5px; font-weight:700; color:var(--forest-dark); text-decoration:underline; padding:.4rem;">
           O WhatsApp não abriu? Toque aqui para enviar o pedido
         </a>
@@ -1943,7 +1971,7 @@ function restaurarCarrinhoAposLogin(){
       if(paymentMethod) selectPayment(paymentMethod);
       renderCart();
       // A pessoa estava no checkout quando saiu pra logar — volta direto pro passo "Seus dados".
-      setTimeout(() => openCheckout(5), 300);
+      setTimeout(() => openCheckout(2), 300);
     }
   } catch(e){
     console.error('Não foi possível restaurar o carrinho após o login:', e);
@@ -2734,6 +2762,14 @@ function renderResgatePontos(){
 }
 
 // ===== CUPOM DE DESCONTO =====
+function abrirCupom(naoFocar){
+  const box = document.getElementById('cupom-box');
+  const link = document.getElementById('cupom-link');
+  if(box) box.style.display = 'block';
+  if(link) link.style.display = 'none';
+  const inp = document.getElementById('cupom-input');
+  if(inp && !naoFocar && !inp.disabled) inp.focus();
+}
 function setCupomMsg(texto, erro){
   const el = document.getElementById('cupom-msg');
   if(!el) return;
@@ -2745,6 +2781,7 @@ function atualizarCupomUI(){
   const btn = document.getElementById('cupom-btn');
   if(!input || !btn) return;
   if(cupomAplicado){
+    abrirCupom(true);
     input.value = cupomAplicado.codigo;
     input.disabled = true;
     btn.textContent = 'Remover';
@@ -2957,6 +2994,7 @@ function renderCart(){
   splitAtualizarUI();
   renderResgatePontos();
   atualizarCupomUI();
+  try{ wzAtualizarBotoes(); }catch(e){}
 }
 
 function flashAdded(){
@@ -2999,17 +3037,11 @@ function mostrarToastAdicionado(){
 
 /* ==================== CHECKOUT ==================== */
 function atualizarTaxaInfo(){
-  const el = document.getElementById('taxa-info'); if(!el) return;
+  const set = (id, txt) => { const e = document.getElementById(id); if(e) e.textContent = txt; };
   const sub = getSubtotal();
-  if(sub <= 0){ el.innerHTML = ''; return; }
-  const abaixo = sub < FREE_DELIVERY_THRESHOLD;
-  let h = `<div class="ti-row"><span>🏠 Retirar no balcão</span><b>Sem taxa</b></div>`;
-  h += `<div class="ti-row${abaixo ? ' ti-pago' : ''}"><span>🛵 Entregar na cidade</span><b>${abaixo ? brl(DELIVERY_FEE) : 'Grátis'}</b></div>`;
-  h += `<div class="ti-row ti-pago"><span>🌾 Entregar no sítio</span><b>${brl(SITIO_DELIVERY_FEE)} fixo</b></div>`;
-  if(abaixo){
-    h += `<div class="ti-dica">Seu pedido está em <b>${brl(sub)}</b>. Entrega na cidade abaixo de ${brl(FREE_DELIVERY_THRESHOLD)} tem taxa de ${brl(DELIVERY_FEE)}. <b>Retirando no balcão você não paga taxa.</b></div>`;
-  }
-  el.innerHTML = h;
+  if(sub <= 0){ set('rec-fee-cidade', ''); set('rec-fee-sitio', ''); return; }
+  set('rec-fee-cidade', sub < FREE_DELIVERY_THRESHOLD ? brl(DELIVERY_FEE) : 'Grátis');
+  set('rec-fee-sitio', brl(SITIO_DELIVERY_FEE));
 }
 function atualizarNotaZona(){
   const el = document.getElementById('entrega-note'); if(!el) return;
@@ -3031,6 +3063,7 @@ function selectFulfillment(type){
   const zf = document.getElementById('zona-field'); if(zf) zf.style.display = type==='entrega' ? 'block' : 'none';
   atualizarTaxaInfo();
   document.getElementById('retirada-note').style.display = type==='retirada' ? 'block' : 'none';
+  syncReceberBtns();
   renderCart();
 }
 
@@ -3039,7 +3072,21 @@ function selectDeliveryZone(zona){
   document.getElementById('zona-cidade').classList.toggle('active', deliveryZone === 'cidade');
   document.getElementById('zona-sitio').classList.toggle('active', deliveryZone === 'sitio');
   atualizarNotaZona();
+  syncReceberBtns();
   renderCart();
+}
+
+// Os 3 botões da tela de entrega (Cidade · Sítio · Retirar) usam as mesmas funções de antes.
+function syncReceberBtns(){
+  const set = (id, on) => { const b = document.getElementById(id); if(b) b.classList.toggle('active', on); };
+  set('rec-cidade', fulfillment === 'entrega' && deliveryZone !== 'sitio');
+  set('rec-sitio', fulfillment === 'entrega' && deliveryZone === 'sitio');
+  set('rec-retirada', fulfillment === 'retirada');
+}
+function selectReceber(op){
+  if(op === 'retirada'){ selectFulfillment('retirada'); return; }
+  selectFulfillment('entrega');
+  selectDeliveryZone(op === 'sitio' ? 'sitio' : 'cidade');
 }
 
 function selectPayment(method){
@@ -3177,7 +3224,7 @@ function gerarComanda(){
   if(fulfillment === 'entrega'){
     c += quebrarTexto(`📍 Endereço: ${endereco}`, LARG, '') + '\n';
     if(referencia){ c += quebrarTexto(`📌 Referência: ${referencia}`, LARG, '') + '\n'; }
-    if(!wzGeoValida()){
+    if(!wzGeoUsavel()){
       c += quebrarTexto('⚠️ Cliente sem GPS: confirmar o endereço pelo WhatsApp se precisar', LARG, '') + '\n';
     } else {
       const gpsInfo = userGeoAcc ? ` (GPS ±${Math.round(userGeoAcc)} m${document.getElementById('chk-confirma-local')?.checked ? ' · cliente no local' : ''})` : '';
@@ -3538,9 +3585,9 @@ async function enviarPedido(){
 /* ==================== PASSO A PASSO DO PEDIDO ==================== */
 // O fechamento do pedido é dividido em telas. Os campos, os ids e o envio do pedido
 // continuam os mesmos de antes — aqui controlamos QUAL tela aparece e validamos cada uma.
-// Ordem: 1 Itens · 2 Como receber · 3 Onde (só entrega) · 4 Endereço (só entrega) · 5 Seus dados · 6 Pagamento · 7 Ketchup/maionese + observações · 8 Conferir
-const WZ_TITULOS = ['Confira seus itens', 'Como você vai receber?', 'Onde será a entrega?', 'Endereço para entrega', 'Seus dados', 'Pagamento', 'Quer acrescentar algo?', 'Confira e envie'];
-function wzPulados(){ return fulfillment === 'retirada' ? [3, 4] : []; }   // retirada não precisa de zona nem endereço
+// Ordem: 1 Itens · 2 Entrega (dados, como receber, endereço) · 3 Pagamento · 4 Resumo (extras, cupom, observações e conferência)
+const WZ_TITULOS = ['Seu pedido', 'Entrega', 'Pagamento', 'Resumo'];
+function wzPulados(){ return []; }   // sem passos pulados: retirada só esconde o endereço dentro da tela 2
 function wzLista(){ const p = wzPulados(); return WZ_TITULOS.map((_, i) => i + 1).filter(n => !p.includes(n)); }
 const WZ_TOTAL = WZ_TITULOS.length;
 let wzStep = 1;
@@ -3582,17 +3629,20 @@ function wzRender(){
   }
   if(cb){
     cb.style.display = wzStep < WZ_TOTAL ? '' : 'none';
-    const segue = editando && wzStep >= 2 && wzStep <= 3 && (lista[lista.indexOf(wzStep) + 1] || 99) <= 4;
-    cb.textContent = segue ? 'Continuar →' : (editando ? 'Salvar e voltar à conferência ✓' : (wzStep === WZ_TOTAL - 1 ? 'Revisar pedido →' : 'Continuar →'));
   }
   const modalChk = document.getElementById('modal-checkout');
   if(modalChk) modalChk.classList.toggle('wz-p1', wzStep === 1);
-  if(wzStep === 2) atualizarTaxaInfo();
-  if(wzStep === 3) atualizarNotaZona();
-  if(wzStep === 4) geoAtualizarUI();
+  if(wzStep === 2){ atualizarTaxaInfo(); geoAtualizarUI(); }
   if(wzStep === WZ_TOTAL) wzMontarRevisao();
-  // botão de enviar fica fixo no rodapé, já mostrando o total
+  wzAtualizarBotoes();
+}
+
+// Texto dos botões do rodapé: "Continuar" (com o total a partir da tela 2) e "Enviar pedido · total".
+function wzAtualizarBotoes(){
+  const cb = document.getElementById('wz-continuar');
   const env = document.getElementById('enviar-pedido-btn');
+  const editando = wzEditando && wzStep < WZ_TOTAL;
+  if(cb) cb.textContent = editando ? 'Salvar' : (wzStep >= 2 ? `Continuar · ${brl(getTotalFinal())}` : 'Continuar');
   if(env) env.textContent = `📲 Enviar pedido · ${brl(getTotalFinal())}`;
 }
 
@@ -3630,8 +3680,6 @@ function wzNext(){
   if(erro){ showError(erro.msg, erro.el); return; }
   const l = wzLista(), prox = l[l.indexOf(wzStep) + 1];
   if(wzEditando){
-    // corrigindo a entrega: segue pelos passos da entrega (2 → 3 → 4) antes de voltar à conferência
-    if(wzStep >= 2 && wzStep <= 3 && prox && prox <= 4){ wzStep = prox; wzRender(); wzTopo(); return; }
     wzGo(WZ_TOTAL); return;
   }
   if(wzStep < WZ_TOTAL) wzGo(prox || WZ_TOTAL);
@@ -3699,18 +3747,7 @@ function wzTelefoneValido(t){
 function wzEntregaErro(){
   const $ = id => document.getElementById(id);
   atualizarEnderecoComposto();
-  // Fluxo: o cliente tenta o GPS primeiro. Se der certo ou falhar, os campos de endereço
-  // aparecem e ele nunca fica travado. Só bloqueamos enquanto ele ainda não tentou o GPS.
-  if($('endereco-input-wrap').style.display === 'none'){
-    return {
-      msg: 'Toque em "Compartilhar minha localização" e depois em Permitir. Se não funcionar, vamos liberar os campos para você digitar o endereço.',
-      el: $('geo-btn')
-    };
-  }
-  // A confirmação "estou no local" só vale quando há uma localização GPS válida.
-  if(wzGeoValida() && !$('chk-confirma-local').checked){
-    return { msg: 'Marque a caixinha confirmando que você está no local onde quer receber o pedido (ou, se não estiver, atualize a localização / use só o endereço digitado).', el: $('geo-confirma-label') };
-  }
+  // O GPS é só um atalho opcional: o endereço digitado sempre basta.
   if($('chk-rua').value.trim().length < 3){
     return { msg: 'Informe o nome da rua.', el: $('chk-rua') };
   }
@@ -3727,8 +3764,8 @@ function wzEntregaExtraRevisao(){
   const ref = (document.getElementById('chk-referencia')?.value || '').trim();
   let h = '';
   if(ref) h += `<small>📌 Referência: ${wzEsc(ref)}</small>`;
-  if(wzGeoValida()) h += `<small>📍 GPS capturado (precisão de ±${Math.round(userGeoAcc)} m) · você confirmou estar no local</small>`;
-  else h += `<small>📍 Sem GPS · vamos entregar pelo endereço digitado</small>`;
+  if(wzGeoUsavel()) h += `<small>📍 GPS capturado (±${Math.round(userGeoAcc)} m)</small>`;
+  else h += `<small>📍 Entrega pelo endereço digitado</small>`;
   return h;
 }
 
@@ -3737,17 +3774,17 @@ function wzValidar(n){
   if(n === 1){
     if(cart.length === 0) return { msg: 'Seu carrinho está vazio. Feche esta tela e adicione pelo menos um item.', el: null };
   }
-  if(n === 5){
+  if(n === 2){
     const nome = $('chk-nome').value.trim();
     const tel = $('chk-telefone').value.trim();
     if(nome.length < 2) return { msg: 'Preencha seu nome.', el: $('chk-nome') };
     if(!wzTelefoneValido(tel)) return { msg: 'Informe um telefone com DDD, por exemplo (88) 9 0000-0000.', el: $('chk-telefone') };
+    if(fulfillment === 'entrega'){
+      const e = wzEntregaErro();
+      if(e) return e;
+    }
   }
-  if(n === 4 && fulfillment === 'entrega'){
-    const e = wzEntregaErro();
-    if(e) return e;
-  }
-  if(n === 6){
+  if(n === 3){
     const pErr = pagamentoErro();
     if(pErr) return pErr;
   }
@@ -3769,12 +3806,7 @@ function wzMontarRevisao(){
   ).join('');
   partes.push(bloco('Itens', 1, itens || '<i>Nenhum item</i>'));
 
-  const comp = [];
-  if(ketchupQty > 0) comp.push(`Ketchup: ${ketchupQty}x` + (ketchupQty > 1 ? ` (+ ${brl(getExtrasKetchup())})` : ' (grátis)'));
-  if(maioneseQty > 0) comp.push(`Maionese temperada: ${maioneseQty}x` + (maioneseQty > 1 ? ` (+ ${brl(getExtrasMaionese())})` : ' (grátis)'));
-  partes.push(bloco('Complementos', 7, comp.length ? comp.join('<br>') : '<i>Nenhum</i>'));
-
-  partes.push(bloco('Seus dados', 5, `${wzEsc(v('chk-nome'))}<small>${wzEsc(v('chk-telefone'))}</small>`));
+  partes.push(bloco('Seus dados', 2, `${wzEsc(v('chk-nome'))}<small>${wzEsc(v('chk-telefone'))}</small>`));
 
   let ent;
   if(fulfillment === 'entrega'){
@@ -3797,9 +3829,8 @@ function wzMontarRevisao(){
     }
   }
   }
-  partes.push(bloco('Pagamento', 6, pag));
+  partes.push(bloco('Pagamento', 3, pag));
 
-  partes.push(bloco('Observações', 7, v('chk-obs') ? wzEsc(v('chk-obs')).replace(/\n/g, '<br>') : '<i>Nenhuma</i>'));
 
   box.innerHTML = partes.join('');
 }
@@ -3814,6 +3845,11 @@ let GEO_VALIDADE_MS = 30 * 60 * 1000; // depois disso pedimos pra atualizar
 let geoWatchId = null;
 let geoTimer = null;
 
+// GPS só vai para a comanda se a localização é boa E a pessoa deixou marcado "Entregar onde estou agora".
+function wzGeoUsavel(){
+  const c = document.getElementById('chk-confirma-local');
+  return wzGeoValida() && !!(c && c.checked);
+}
 function wzGeoValida(){
   return userGeoLat !== null && userGeoLng !== null && userGeoAcc !== null
     && userGeoAcc <= GEO_PRECISAO_MAX_M
@@ -3847,7 +3883,7 @@ function geoAtualizarUI(){
   if(wzGeoValida()){
     btn.textContent = '🔄 Atualizar localização';
     btn.classList.add('ok');
-    geoStatus(`<b>✅ Localização capturada</b> (precisão de ±${Math.round(userGeoAcc)} m).`, 'ok');
+    geoStatus(`<b>✅ Localização capturada</b> (±${Math.round(userGeoAcc)} m)`, 'ok');
     document.getElementById('geo-guia').style.display = 'none';
     document.getElementById('geo-confirma-label').style.display = 'flex';
     abrirEnderecoManual();
@@ -3855,7 +3891,7 @@ function geoAtualizarUI(){
     btn.textContent = '🔄 Atualizar localização';
     btn.classList.remove('ok');
     document.getElementById('geo-confirma-label').style.display = 'none';
-    geoStatus('Sua localização ficou antiga. Recomendamos tocar em <b>Atualizar localização</b> (ou siga só com o endereço digitado).', 'erro');
+    geoStatus('Localização antiga. Atualize ou use o endereço digitado.', 'erro');
   }
 }
 
@@ -3878,10 +3914,10 @@ async function geoPreencherEndereco(){
     if(numero && podeNum && !semNum.checked){ num.value = numero; num.dataset.auto = '1'; }
     atualizarEnderecoComposto();
     geoNota(podeRua
-      ? 'Preenchemos a rua pela sua localização. Confira, corrija se precisar e coloque o número da casa.'
-      : 'Mantivemos o endereço que você já tinha. Se estiver em outro lugar, corrija os campos abaixo.');
+      ? 'Confira a rua e informe o número.'
+      : 'Mantivemos o endereço digitado.');
   } catch(e){
-    geoNota('Não conseguimos escrever o endereço pela localização. Digite a rua e o número abaixo.');
+    geoNota('Digite a rua e o número.');
   }
 }
 
@@ -3890,7 +3926,7 @@ function compartilharLocalizacao(){
   btn.classList.remove('ok');
 
   if(!navigator.geolocation || window.isSecureContext === false){
-    geoStatus('Este navegador não compartilha localização. Preencha o endereço abaixo para continuar.', 'erro');
+    geoStatus('Localização indisponível. Preencha o endereço abaixo.', 'erro');
     abrirEnderecoManual();
     return;
   }
@@ -3898,7 +3934,7 @@ function compartilharLocalizacao(){
   geoParar();
   btn.disabled = true;
   btn.textContent = '⏳ Buscando sinal de GPS…';
-  geoStatus('Buscando sinal de GPS… <b>toque em Permitir</b> quando o navegador perguntar.', 'info');
+  geoStatus('Buscando sinal… toque em <b>Permitir</b>.', 'info');
 
   let melhor = null;
   const t0 = Date.now();
@@ -3914,21 +3950,21 @@ function compartilharLocalizacao(){
   };
   const finalizar = () => {
     geoParar();
-    if(!melhor){ falhou('Não recebemos sinal de GPS. Toque em "Tentar de novo" ou preencha o endereço abaixo.'); return; }
+    if(!melhor){ falhou('Sem sinal de GPS. Tente de novo ou preencha o endereço.'); return; }
     const acc = melhor.coords.accuracy;
     if(acc > GEO_PRECISAO_MAX_M){
-      falhou(`Sinal de GPS fraco (±${Math.round(acc)} m). Toque em "Tentar de novo" ou preencha o endereço abaixo.`);
+      falhou(`Sinal fraco (±${Math.round(acc)} m). Tente de novo ou preencha o endereço.`);
       return;
     }
     userGeoLat = melhor.coords.latitude;
     userGeoLng = melhor.coords.longitude;
     userGeoAcc = acc;
     userGeoTime = Date.now();
-    document.getElementById('chk-confirma-local').checked = false;   // nova localização = confirmar de novo
+    document.getElementById('chk-confirma-local').checked = true;   // nova localização: já marcado, a pessoa desmarca se pedir para outro lugar
     btn.disabled = false;
     btn.textContent = '🔄 Atualizar localização';
     btn.classList.add('ok');
-    geoStatus(`<b>✅ Localização capturada</b> (precisão de ±${Math.round(acc)} m). Agora confira o endereço abaixo.`, 'ok');
+    geoStatus(`<b>✅ Localização capturada</b> (±${Math.round(acc)} m)`, 'ok');
     document.getElementById('geo-guia').style.display = 'none';
     document.getElementById('geo-confirma-label').style.display = 'flex';
     abrirEnderecoManual();
@@ -3943,13 +3979,13 @@ function compartilharLocalizacao(){
     geoStatus(`Buscando sinal de GPS… precisão atual de ±${Math.round(acc)} m. Aguarde alguns segundos.`, 'info');
   }, err => {
     if(err.code === err.PERMISSION_DENIED){
-      falhou('Localização não liberada. Sem problema: preencha o endereço abaixo para continuar.');
+      falhou('Localização não liberada. Preencha o endereço abaixo.');
     } else if(melhor){
       finalizar();
     } else if(err.code === err.TIMEOUT){
-      falhou('Demorou para achar o sinal. Toque em "Tentar de novo" ou preencha o endereço abaixo.');
+      falhou('Demorou. Tente de novo ou preencha o endereço.');
     } else {
-      falhou('Não foi possível obter sua localização. Preencha o endereço abaixo para continuar.');
+      falhou('Não foi possível obter a localização. Preencha o endereço.');
     }
   }, { enableHighAccuracy: true, maximumAge: 0, timeout: GEO_ESPERA_MAX_MS });
   geoTimer = setTimeout(finalizar, GEO_ESPERA_MAX_MS);
@@ -3979,6 +4015,8 @@ function selectPayMode(modo){
   document.getElementById('card-note').style.display = 'none';
   document.querySelectorAll('#pay-row .opt-btn').forEach(b => b.classList.remove('active'));
   paymentMethod = modo === 'dividir' ? 'Dividido' : '';
+  const lk = document.getElementById('pay-split-link');
+  if(lk) lk.textContent = modo === 'dividir' ? 'Pagar com uma forma só' : 'Dividir em duas formas';
   splitAtualizarUI();
 }
 
