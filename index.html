@@ -467,6 +467,7 @@ body{background:#FAF6EE;}
 #modal-checkout .summary-line{font-size:14px;}
 #modal-checkout .summary-total{font-size:19px; color:#174D33; border-top-color:#E9DCCB;}
 #modal-checkout .wz-nav-wrap{flex:none; position:sticky; bottom:0; margin:auto 0 0; background:#fff; border-top:1px solid #E9DCCB; padding:12px max(18px,calc((100vw - 644px)/2)) 16px;}
+#modal-checkout #enviar-pedido-btn{width:100%; min-height:58px; margin:0 0 .6rem; font-size:17px;}
 #modal-checkout .wz-btn{border-radius:14px; min-height:54px; border:1.5px solid #E9DCCB; background:#F2E4D9; color:#174D33;}
 #modal-checkout .wz-btn.wz-next{background:#174D33; border-color:#174D33; color:#fff;}
 #modal-checkout .error-msg{color:#9A311E; background:#F8E8E3; border-radius:10px; padding:10px 12px; font-size:13px;}
@@ -506,6 +507,9 @@ body{background:#FAF6EE;}
 .flavor-card .fmedia{
   overflow:hidden;
 }
+/* preço + botão de adicionar sempre visíveis no rodapé do modal */
+.add-fixo{position:sticky; bottom:0; z-index:6; background:var(--card); margin:0 -.4rem; padding:.5rem .4rem calc(.6rem + env(safe-area-inset-bottom,0px)); border-top:1px solid var(--line);}
+.add-fixo .price-preview{margin:0 0 .4rem;}
 </style>
 
 </head>
@@ -799,8 +803,8 @@ body{background:#FAF6EE;}
         <span class="step-val" id="combo-qty">1</span>
         <button class="step-btn" onclick="changeComboQty(1)">+</button>
       </div>
-      <div class="price-preview" id="combo-price-preview">R$ 0,00</div>
-      <button class="add-btn" id="combo-add-btn" onclick="addComboToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="combo-price-preview">R$ 0,00</div>
+      <button class="add-btn" id="combo-add-btn" onclick="addComboToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -850,8 +854,8 @@ body{background:#FAF6EE;}
         <button class="step-btn" onclick="changePizzaQty(1)">+</button>
       </div>
 
-      <div class="price-preview" id="pizza-price-preview">R$ 0,00</div>
-      <button class="add-btn" id="pizza-add-btn" onclick="addPizzaToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="pizza-price-preview">R$ 0,00</div>
+      <button class="add-btn" id="pizza-add-btn" onclick="addPizzaToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -882,8 +886,8 @@ body{background:#FAF6EE;}
         <span class="step-val" id="calzone-qty">1</span>
         <button class="step-btn" onclick="changeCalzoneQty(1)">+</button>
       </div>
-      <div class="price-preview" id="calzone-price-preview">R$ 0,00</div>
-      <button class="add-btn" onclick="addCalzoneToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="calzone-price-preview">R$ 0,00</div>
+      <button class="add-btn" onclick="addCalzoneToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -919,8 +923,8 @@ body{background:#FAF6EE;}
         <span class="step-val" id="brotinho-qty">1</span>
         <button class="step-btn" onclick="changeBrotinhoQty(1)">+</button>
       </div>
-      <div class="price-preview" id="brotinho-price-preview">R$ 0,00</div>
-      <button class="add-btn" onclick="addBrotinhoToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="brotinho-price-preview">R$ 0,00</div>
+      <button class="add-btn" onclick="addBrotinhoToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -946,8 +950,8 @@ body{background:#FAF6EE;}
       <span class="field-label">Monte seu combo — mínimo de 5 esfihas, na quantidade e nos sabores que quiser</span>
       <div id="esfiha-flavors"></div>
       <div class="esf-progress" id="esfiha-progress">0 esfihas selecionadas (mínimo 5)</div>
-      <div class="price-preview" id="esfiha-price-preview">R$ 0,00</div>
-      <button class="add-btn" id="esfiha-add-btn" disabled onclick="addEsfihaToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="esfiha-price-preview">R$ 0,00</div>
+      <button class="add-btn" id="esfiha-add-btn" disabled onclick="addEsfihaToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -978,8 +982,8 @@ body{background:#FAF6EE;}
         <span class="step-val" id="bebida-qty">1</span>
         <button class="step-btn" onclick="changeBebidaQty(1)">+</button>
       </div>
-      <div class="price-preview" id="bebida-price-preview">R$ 0,00</div>
-      <button class="add-btn" onclick="addBebidaToCart()">Adicionar ao Carrinho</button>
+      <div class="add-fixo"><div class="price-preview" id="bebida-price-preview">R$ 0,00</div>
+      <button class="add-btn" onclick="addBebidaToCart()">Adicionar ao Carrinho</button></div>
     </div>
   
       </section>
@@ -1208,17 +1212,18 @@ body{background:#FAF6EE;}
       <div class="summary-total"><span>TOTAL:</span><span id="chk-total">R$ 0,00</span></div>
       </div>
 
-      <button class="wa-btn" id="enviar-pedido-btn" data-wstep="8" onclick="enviarPedido()">📲 Enviar Pedido pelo WhatsApp</button>
-      <div id="wa-fallback" data-wstep="8" style="display:none; margin-top:.6rem; text-align:center;">
-        <a id="wa-fallback-link" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:12.5px; font-weight:700; color:var(--forest-dark); text-decoration:underline; padding:.4rem;">
-          O WhatsApp não abriu? Toque aqui para enviar o pedido
-        </a>
-      </div>
+      
     </div>
   
       </section>
       <div class="wz-nav-wrap" id="wz-nav-wrap">
         <div class="error-msg" id="chk-error"></div>
+        <button class="wa-btn" id="enviar-pedido-btn" data-wstep="8" onclick="enviarPedido()">📲 Enviar Pedido pelo WhatsApp</button>
+      <div id="wa-fallback" data-wstep="8" style="display:none; margin-top:.6rem; text-align:center;">
+        <a id="wa-fallback-link" href="#" target="_blank" rel="noopener" style="display:inline-block; font-size:12.5px; font-weight:700; color:var(--forest-dark); text-decoration:underline; padding:.4rem;">
+          O WhatsApp não abriu? Toque aqui para enviar o pedido
+        </a>
+      </div>
         <div class="wz-nav">
           <button type="button" class="wz-btn wz-back" id="wz-voltar" onclick="wzBack()">← Voltar</button>
           <button type="button" class="wz-btn wz-next" id="wz-continuar" onclick="wzNext()">Continuar →</button>
@@ -3578,6 +3583,9 @@ function wzRender(){
   if(wzStep === 3) atualizarNotaZona();
   if(wzStep === 4) geoAtualizarUI();
   if(wzStep === WZ_TOTAL) wzMontarRevisao();
+  // botão de enviar fica fixo no rodapé, já mostrando o total
+  const env = document.getElementById('enviar-pedido-btn');
+  if(env) env.textContent = `📲 Enviar pedido · ${brl(getTotalFinal())}`;
 }
 
 function wzStart(passo){
