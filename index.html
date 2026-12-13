@@ -2262,14 +2262,16 @@ function selectPizzaStyle(n){
   renderPizzaFlavorGrids();
 }
 
-function togglePizzaFlavor(name){
-  const idx = pizzaState.flavors.indexOf(name);
-  if(idx > -1){
-    pizzaState.flavors.splice(idx, 1);
-  } else if(pizzaState.flavors.length < pizzaState.style){
-    pizzaState.flavors.push(name);
+// o mesmo sabor pode ocupar mais de uma parte da pizza (ex.: 2/3 Calabresa + 1/3 Marguerita)
+function changePizzaFlavor(name, delta){
+  const lista = pizzaState.flavors;
+  if(delta > 0){
+    if(lista.length >= pizzaState.style) return;
+    const ultimo = lista.lastIndexOf(name);
+    lista.splice(ultimo > -1 ? ultimo + 1 : lista.length, 0, name); // mantém partes iguais juntas
   } else {
-    return; // já escolheu o máximo de sabores; precisa desmarcar um antes
+    const i = lista.lastIndexOf(name);
+    if(i > -1) lista.splice(i, 1);
   }
   renderPizzaFlavorGrids();
 }
@@ -2310,16 +2312,16 @@ function renderPizzaFlavorList(){
   const remaining = pizzaState.style - selected.length;
 
   const hint = remaining > 0
-    ? `Marque ${remaining === pizzaState.style ? pizzaState.style : remaining} sabor${remaining>1?'es':''} na lista abaixo (faltam ${remaining}).`
-    : `Sabores escolhidos! Toque em um deles pra trocar.`;
+    ? `Use o + em cada sabor. Pode repetir o mesmo! Falta${remaining>1?'m':''} ${remaining} parte${remaining>1?'s':''}.`
+    : `Pizza completa! Toque no − pra trocar.`;
 
   const esgotados = nomesEsgotados('pizzas');
   let html = `<p class="pizza-style-hint" style="margin-bottom:.5rem;">${hint}</p><div class="flavor-grid compact">`;
   names.forEach(name => {
-    const idx = selected.indexOf(name);
-    const isSelected = idx > -1;
+    const vezes = selected.filter(f => f === name).length;
+    const isSelected = vezes > 0;
     const esgotado = esgotados.has(name);
-    const isDisabled = (!isSelected && full) || esgotado;
+    const isDisabled = (!isSelected && full) || esgotado; // o + trava sozinho quando completa
     const hasPromo = originals[name] !== undefined && originals[name] !== prices[name];
     const priceHtml = hasPromo
       ? `<span class="fprice-old">${priceLabel(originals[name])}</span><span class="fprice-promo">${priceLabel(prices[name])}</span>`
@@ -2329,10 +2331,10 @@ function renderPizzaFlavorList(){
       <div class="fmedia">
         <img class="fimg" src="${img}" alt="${name}" loading="lazy">
         ${esgotado ? `<span class="promo-badge" style="background:#777;">ESGOTADO</span>` : ''}
-        <span class="fbadge${isSelected ? ' n'+(idx+1) : ''}">${isSelected ? (idx+1) : ''}</span>
+        <span class="fbadge${isSelected ? ' check' : ''}">${isSelected ? vezes : ''}</span>
       </div>` : '';
     const desc = PRODUCT_DESCRIPTIONS.pizzas[name] ? `<span class="fdesc">${PRODUCT_DESCRIPTIONS.pizzas[name]}</span>` : '';
-    const clickAttr = isDisabled ? '' : ` onclick="togglePizzaFlavor('${name.replace(/'/g,"\\'")}')"`;
+    const clickAttr = isDisabled ? '' : ` onclick="changePizzaFlavor('${name.replace(/'/g,"\\'")}',1)"`;
     html += `
       <div class="flavor-card compact${isSelected?' active':''}${isDisabled?' disabled':''}${img?'':' no-media'}${esgotado?' sold-out':''}" style="${esgotado?'opacity:.55;cursor:not-allowed;':''}"${clickAttr}>
         ${media}
@@ -2340,6 +2342,11 @@ function renderPizzaFlavorList(){
           <span class="fname">${name}${esgotado && !img ? ' — ESGOTADO' : ''}</span>
           ${desc}
           <span class="fprice-row">${priceHtml}</span>
+          <div class="esf-count-controls">
+            <button type="button" class="step-btn" ${vezes?'':'disabled'} onclick="event.stopPropagation(); changePizzaFlavor('${name.replace(/'/g,"\\'")}',-1)">-</button>
+            <span class="step-val">${vezes}</span>
+            <button type="button" class="step-btn" ${full||esgotado?'disabled':''} onclick="event.stopPropagation(); changePizzaFlavor('${name.replace(/'/g,"\\'")}',1)">+</button>
+          </div>
         </div>
       </div>`;
   });
@@ -2405,8 +2412,8 @@ function addPizzaToCart(){
   if(unit === null) return;
   const flavors = pizzaState.flavors.slice(0, pizzaState.style);
   const crust = (pizzaCrust && MENU.bordas[pizzaCrust]) ? pizzaCrust : null;
-  for(const f of flavors){
-    if(!estoqueSuficiente('pizzas', f, pizzaState.qty)){ avisoEstoqueInsuficiente(f); return; }
+  for(const f of new Set(flavors)){
+    if(!estoqueSuficiente('pizzas', f, pizzaState.qty * flavors.filter(x => x === f).length)){ avisoEstoqueInsuficiente(f); return; }
   }
   if(crust && !estoqueSuficiente('bordas', crust, pizzaState.qty)){ avisoEstoqueInsuficiente(crust); return; }
   cart.push({
