@@ -1344,6 +1344,7 @@ function montarJanelaImpressao(textos){
 }
 
 function imprimirTextoBruto(texto){
+  texto = texto.replace(/⭐[^\n]*\n\s*https:\S+avaliar\.html\S*\n?/g, ''); // não imprime o link
   montarJanelaImpressao([texto]);
 }
 
@@ -2275,7 +2276,10 @@ async function salvarBuilder(){
 
   try{
     if(builderEditingId){
-      const { data, error } = await supabaseClient.from('pedidos').update({ itens: novosItens, texto_comanda: texto, total }).eq('id', builderEditingId).select();
+      // mantém o link de avaliação quando o pedido é editado
+    const linkAval = (encontrarPedido(builderEditingId)?.texto_comanda || '').match(/https:\/\/manelspizzaria\.com\.br\/avaliar\.html\?c=[a-z0-9]{16}/);
+    const textoFinal = linkAval ? `${texto}\n⭐ Avalie e ganhe 1 ponto:\n${linkAval[0]}` : texto;
+    const { data, error } = await supabaseClient.from('pedidos').update({ itens: novosItens, texto_comanda: textoFinal, total }).eq('id', builderEditingId).select();
       if(error) throw error;
       if(!data || data.length === 0) throw new Error('0 linhas afetadas — provável perda de sessão ou permissão insuficiente. Tente sair e entrar de novo no painel.');
       // Atualiza a caixa de texto na tela ANTES de recarregar — se não fizer isso, o
