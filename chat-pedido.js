@@ -1,7 +1,6 @@
 /* Chat de pedido com respostas prontas. Usa o cardápio e o carrinho do próprio site. */
 (function(){
   const css = `
-  #mc-abrir{position:fixed;right:14px;bottom:84px;z-index:80;background:var(--forest,#2f4a35);color:#fff;border:0;border-radius:30px;padding:.8rem 1.1rem;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}
   #mc{display:none;position:fixed;right:0;bottom:0;width:min(100%,400px);height:min(85%,620px);z-index:190;background:#FAF6EE;color:#2b241d;border-radius:16px 16px 0 0;box-shadow:0 0 24px rgba(0,0,0,.3);flex-direction:column;overflow:hidden}
   #mc header{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1rem;background:var(--forest,#2f4a35);color:#fff;font-weight:700}
   #mc header button{background:none;border:0;color:#fff;font-size:22px;cursor:pointer}
@@ -16,9 +15,11 @@
   .mc-m.foto img{display:block;width:200px;max-width:100%;border-radius:11px}`;
   document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
   document.body.insertAdjacentHTML('beforeend',
-    '<button type="button" id="mc-abrir">💬 Ajuda pra pedir</button>' +
     '<div id="mc" role="dialog" aria-label="Ajuda pra pedir"><header>Manel\'s · Pedido fácil<button type="button" aria-label="Fechar">✕</button></header>' +
     '<div id="mc-msgs" aria-live="polite"></div><div id="mc-ops"></div></div>');
+
+  // botão junto do cardápio (e não flutuando por cima dele)
+  document.getElementById('atalhos').insertAdjacentHTML('beforeend', '<button type="button" id="mc-abrir">💬 Ajuda pra pedir</button>');
 
   const $ = id => document.getElementById(id);
   const janela = $('mc'), msgs = $('mc-msgs'), ops = $('mc-ops');
@@ -66,7 +67,27 @@
   }
 
   const disponiveis = cat => Object.keys(MENU[cat]).filter(n => !nomesEsgotados(cat).has(n));
-  const quantos = seguir => pergunta('Quantos?', [1,2,3,4,5].map(n => [String(n), () => seguir(n)]));
+  // Cada opção diz o que está sendo contado e o preço; de 2 em diante, pede confirmação.
+  const UNIDADE = {
+    pizzas:   ['pizza', 'pizzas', 'Quantas'],
+    calzones: ['calzone', 'calzones', 'Quantos'],
+    brotinho: ['brotinho', 'brotinhos', 'Quantos'],
+    bebidas:  ['bebida', 'bebidas', 'Quantas'],
+    combos:   ['combo', 'combos', 'Quantos']
+  };
+  function quantos(cat, preco, seguir){
+    const [um, varios, quant] = UNIDADE[cat];
+    const rotulo = n => n + ' ' + (n > 1 ? varios : um) + ' — ' + brl(preco * n);
+    const escolher = () => pergunta('⚠️ Agora é a QUANTIDADE.\n' + quant + ' ' + varios + ' você quer?',
+      [1,2,3,4,5].map(n => [rotulo(n), () => {
+        if(n === 1) return seguir(n);
+        pergunta('Confirma ' + n + ' ' + varios + '? Total: ' + brl(preco * n), [
+          ['✅ Sim, quero ' + n + ' ' + varios, () => seguir(n)],
+          ['✏️ Não, mudar a quantidade', escolher]
+        ]);
+      }]));
+    escolher();
+  }
 
   function inicio(){
     const itens = [
@@ -104,8 +125,8 @@
     pergunta('Qual você quer?', disponiveis(cat).map(nome => [nome + ' — ' + brl(MENU[cat][nome]), () => {
       mostraFoto(foto(cat, nome));
       const cfg = cat === 'combos' && COMBO_NOTE_CONFIG[nome];
-      if(cfg && cfg.needsNote) return nota(cfg.noteHint, texto => quantos(q => por(cat, nome, q, texto)));
-      quantos(q => por(cat, nome, q));
+      if(cfg && cfg.needsNote) return nota(cfg.noteHint, texto => quantos(cat, MENU[cat][nome], q => por(cat, nome, q, texto)));
+      quantos(cat, MENU[cat][nome], q => por(cat, nome, q));
     }, foto(cat, nome)]));
   }
   function por(cat, nome, q, texto){
@@ -140,8 +161,18 @@
     pergunta(total > 1 ? 'Escolha o ' + (escolhidos.length + 1) + 'º sabor:' : 'Escolha o sabor:',
       lista.map(f => [f + ' — ' + brl(MENU.pizzas[f][tam]), () => { mostraFoto(foto('pizzas', f)); pizzaSabor(tam, total, escolhidos.concat(f)); }, foto('pizzas', f)]));
   }
+  // preço de uma pizza, pela mesma conta que o site usa no carrinho
+  function precoPizza(tam, sabores, borda){
+    const antes = { estado: pizzaState, borda: pizzaCrust };
+    pizzaState = { size: tam, style: sabores.length, qty: 1, flavors: sabores };
+    pizzaCrust = borda;
+    const preco = getPizzaUnitPrice();
+    pizzaState = antes.estado;
+    pizzaCrust = antes.borda;
+    return preco;
+  }
   function pizzaBorda(tam, sabores){
-    const seguir = borda => quantos(q => adicionar(() => {
+    const seguir = borda => quantos('pizzas', precoPizza(tam, sabores, borda), q => adicionar(() => {
       const antes = { estado: pizzaState, borda: pizzaCrust };
       pizzaState = { size: tam, style: sabores.length, qty: q, flavors: sabores };
       pizzaCrust = borda;
