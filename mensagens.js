@@ -6,7 +6,7 @@
     ['📝 Dados do pedido', `📝 *FALTA POUQUINHO!*\n${L}\nMe informe, por favor:\n\n👤 *Nome*\n🛵 *Entrega* ou *retirada*?\n📍 *Endereço* e ponto de referência\n💳 *Pagamento:* Pix, dinheiro (troco?) ou cartão\n\n🥫 Ketchup ou maionese?\n_1 de cada é por nossa conta!_ 🎁`],
     ['💵 Pix', `💵 *PAGAMENTO VIA PIX*\n${L}\n📱 *Chave (celular):*\n88992182784\n\n👤 Jemina Alves\n🏦 Banco SumUp\n${L}\n📎 _Depois, envie o comprovante aqui._ 🙏`],
     ['✅ Confirmado', `✅ *PEDIDO CONFIRMADO!*\n${L}\n👨‍🍳 Já estamos preparando tudo.\n\n⏱️ *Previsão:* 30 a 45 minutos\n\n_Obrigado pela preferência!_ ❤️`],
-    ['🛵 A caminho', `🛵💨 *SEU PEDIDO SAIU!*\n${L}\n🔥 Quentinho, direto do forno.\n\n📍 Fique de olho na porta!\n\n⭐ Depois, avalie pelo link na mensagem do seu pedido e *ganhe 1 ponto*.`],
+    ['🛵 A caminho', `🛵💨 *SEU PEDIDO SAIU!*\n${L}\n🔥 Quentinho, direto do forno.\n\n📍 Fique de olho na porta!\n\n⭐ Depois, avalie pelo link na *COMANDA acima* ☝️☝️ e ganhe pontos nas próximas compras! 💰`],
     ['🏠 Retirada', `🍕 *PEDIDO PRONTO!*\n${L}\nPode vir buscar! 😋\n\n📍 *Endereço:*\nRua Joaquim Soares da Silva, 641\nCentro`],
     ['🌙 Fechado', `🌙 *ESTAMOS FECHADOS*\n${L}\n🗓️ *Sexta, sábado e domingo*\n🕕 *18h às 21h*\n\n📌 Você pode *encomendar* pelo site, com pagamento adiantado ou sinal de 50%:\nwww.manelspizzaria.com.br\n\n_Até logo!_ ❤️`]
   ];
