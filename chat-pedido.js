@@ -10,7 +10,10 @@
   .mc-m.eu{align-self:flex-end;background:#dcefd8}
   #mc-ops{max-height:45%;overflow-y:auto;padding:.6rem;border-top:1px solid #e5dccb;display:flex;flex-direction:column;gap:.4rem}
   #mc-ops button,#mc-ops input{font:inherit;font-size:15px;padding:.7rem .8rem;border-radius:10px;border:1.5px solid #cdbfa6;background:#fff;color:#2b241d;text-align:left}
-  #mc-ops button{cursor:pointer;flex-shrink:0}`;
+  #mc-ops button{cursor:pointer;flex-shrink:0;display:flex;align-items:center;gap:.7rem}
+  #mc-ops img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex-shrink:0}
+  .mc-m.foto{padding:.3rem}
+  .mc-m.foto img{display:block;width:200px;max-width:100%;border-radius:11px}`;
   document.head.insertAdjacentHTML('beforeend', '<style>' + css + '</style>');
   document.body.insertAdjacentHTML('beforeend',
     '<button type="button" id="mc-abrir">💬 Ajuda pra pedir</button>' +
@@ -27,15 +30,35 @@
     msgs.appendChild(d);
     msgs.scrollTop = msgs.scrollHeight;
   }
-  // pergunta + lista de respostas prontas: [texto, ação]
+  function imagem(src){
+    const i = document.createElement('img');
+    i.src = src; i.alt = ''; i.loading = 'lazy';
+    i.onerror = () => i.remove();   // se a foto falhar, fica só o texto
+    return i;
+  }
+  const foto = (cat, nome) => (PRODUCT_IMAGES[cat] || {})[nome];
+  const capa = cat => disponiveis(cat).map(n => foto(cat, n)).find(Boolean);
+  // mostra no chat a foto do que o cliente escolheu
+  function mostraFoto(src){
+    if(!src) return;
+    const d = document.createElement('div');
+    d.className = 'mc-m eu foto';
+    const i = imagem(src);
+    i.onload = () => { msgs.scrollTop = msgs.scrollHeight; };
+    d.appendChild(i);
+    msgs.appendChild(d);
+  }
+
+  // pergunta + lista de respostas prontas: [texto, ação, foto (opcional)]
   function pergunta(texto, respostas, semVoltar){
     fala(texto);
     ops.innerHTML = '';
     if(!semVoltar) respostas = respostas.concat([['↩️ Voltar ao início', inicio]]);
-    respostas.forEach(([rotulo, acao]) => {
+    respostas.forEach(([rotulo, acao, src]) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = rotulo;
+      if(src) b.prepend(imagem(src));
       b.onclick = () => { fala(rotulo, true); acao(); };
       ops.appendChild(b);
     });
@@ -53,7 +76,7 @@
       ['brotinho','🍩 Brotinho', () => simples('brotinho')],
       ['combos','🍽️ Combos', () => simples('combos')],
       ['bebidas','🥤 Bebida', () => simples('bebidas')]
-    ].filter(i => disponiveis(i[0]).length).map(i => [i[1], i[2]]);
+    ].filter(i => disponiveis(i[0]).length).map(i => [i[1], i[2], capa(i[0])]);
     if(cart.length) itens.push(['✅ Ver carrinho e finalizar', finalizar]);
     itens.push(['🙋 Falar com uma pessoa', atendente]);
     pergunta('O que você quer pedir?', itens, true);
@@ -79,10 +102,11 @@
 
   function simples(cat){
     pergunta('Qual você quer?', disponiveis(cat).map(nome => [nome + ' — ' + brl(MENU[cat][nome]), () => {
+      mostraFoto(foto(cat, nome));
       const cfg = cat === 'combos' && COMBO_NOTE_CONFIG[nome];
       if(cfg && cfg.needsNote) return nota(cfg.noteHint, texto => quantos(q => por(cat, nome, q, texto)));
       quantos(q => por(cat, nome, q));
-    }]));
+    }, foto(cat, nome)]));
   }
   function por(cat, nome, q, texto){
     adicionar(() => {
@@ -112,9 +136,9 @@
   function pizzaSabor(tam, total, escolhidos){
     if(escolhidos.length === total) return pizzaBorda(tam, escolhidos);
     const esgotados = nomesEsgotados('pizzas');
-    const lista = saboresDisponiveisParaTamanho(tam).filter(f => !esgotados.has(f) && !escolhidos.includes(f));
+    const lista = saboresDisponiveisParaTamanho(tam).filter(f => !esgotados.has(f));
     pergunta(total > 1 ? 'Escolha o ' + (escolhidos.length + 1) + 'º sabor:' : 'Escolha o sabor:',
-      lista.map(f => [f + ' — ' + brl(MENU.pizzas[f][tam]), () => pizzaSabor(tam, total, escolhidos.concat(f))]));
+      lista.map(f => [f + ' — ' + brl(MENU.pizzas[f][tam]), () => { mostraFoto(foto('pizzas', f)); pizzaSabor(tam, total, escolhidos.concat(f)); }, foto('pizzas', f)]));
   }
   function pizzaBorda(tam, sabores){
     const seguir = borda => quantos(q => adicionar(() => {
@@ -129,13 +153,15 @@
     const bordas = disponiveis('bordas');
     if(!bordas.length) return seguir(null);
     pergunta('Quer borda recheada?', [['Sem borda', () => seguir(null)]].concat(
-      bordas.map(b => [b + ' (+ ' + brl(precoBorda(b, tam)) + ')', () => seguir(b)])));
+      bordas.map(b => [b + ' (+ ' + brl(precoBorda(b, tam)) + ')', () => seguir(b), foto('bordas', b)])));
   }
 
   function esfiha(sel){
     const total = Object.values(sel).reduce((a, b) => a + b, 0);
-    const respostas = disponiveis('esfihas').map(f => [f + ' — ' + brl(MENU.esfihas[f]), () =>
-      pergunta('Quantas de ' + f + '?', [1,2,3,4,5,6,8,10].map(n => [String(n), () => esfiha({ ...sel, [f]: (sel[f] || 0) + n })]))]);
+    const respostas = disponiveis('esfihas').map(f => [f + ' — ' + brl(MENU.esfihas[f]), () => {
+      mostraFoto(foto('esfihas', f));
+      pergunta('Quantas de ' + f + '?', [1,2,3,4,5,6,8,10].map(n => [String(n), () => esfiha({ ...sel, [f]: (sel[f] || 0) + n })]));
+    }, foto('esfihas', f)]);
     if(total >= ESFIHA_MIN_QTY) respostas.unshift(['✅ Só isso, colocar no carrinho', () => adicionar(() => {
       Object.keys(MENU.esfihas).forEach(f => esfihaCounts[f] = sel[f] || 0);
       addEsfihaToCart();
