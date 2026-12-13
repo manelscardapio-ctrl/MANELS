@@ -3203,6 +3203,9 @@ function gerarComanda(){
   c += `${SEP}\n`;
   c += `💰 *TOTAL A COBRAR: ${brl(total)}*\n`;
   c += `${SEP}\n`;
+  // Link de avaliação: já vai na comanda, mas só abre depois do pedido pago e finalizado.
+  const codAval = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2,'0')).join('');
+  c += `⭐ Depois de receber, avalie e ganhe 1 ponto:\nhttps://manelspizzaria.com.br/avaliar.html?c=${codAval}\n`;
   c += `   Bom apetite! 🍕🔥\n`;
   c += SEP;
 
