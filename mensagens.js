@@ -48,6 +48,64 @@
     card.querySelector('.mp-voltar').onclick = () => { area.value = texto; delete salvas[titulo]; gravar(); };
     lista.appendChild(card);
   });
-  document.getElementById('mp-abrir').onclick = () => { painel.style.display = 'flex'; };
+  /* ---- Cardápio em imagem, para quem vai pedir pelo WhatsApp ---- */
+  const IMAGENS = ['cardapio-1.jpg', 'cardapio-2.jpg'];
+  const cardapio = document.createElement('div');
+  cardapio.className = 'mp-card';
+  cardapio.innerHTML = '<b>📋 Cardápio em imagem</b><div style="display:flex;gap:8px">' +
+    IMAGENS.map((src, i) => '<img src="' + src + '" alt="Cardápio, página ' + (i + 1) + '" style="width:50%;border-radius:8px;border:1px solid #E9DCCB">').join('') +
+    '</div><div class="mp-acoes"><button type="button" class="mp-copiar" id="mp-enviar">📤 Enviar as 2 imagens</button></div>' +
+    '<div class="mp-acoes">' + IMAGENS.map((_, i) => '<button type="button" data-img="' + i + '" style="flex:1">Copiar página ' + (i + 1) + '</button>').join('') + '</div>';
+  lista.prepend(cardapio);
+
+  // as imagens são carregadas antes do toque: o celular só abre o compartilhamento na hora do clique
+  let arquivos = null;
+  async function carregar(){
+    if(arquivos) return;
+    try{
+      arquivos = await Promise.all(IMAGENS.map(async (src, i) => {
+        const r = await fetch(src);
+        if(!r.ok) throw new Error(src);
+        return new File([await r.blob()], 'cardapio-manels-' + (i + 1) + '.jpg', { type: 'image/jpeg' });
+      }));
+    }catch(e){ console.error('Cardápio não carregou:', e); }
+  }
+  cardapio.querySelector('#mp-enviar').onclick = async () => {
+    if(!arquivos){ await carregar(); if(!arquivos) return alert('Não consegui carregar o cardápio. Confira a internet e tente de novo.'); }
+    if(navigator.canShare && navigator.canShare({ files: arquivos })){
+      try{ await navigator.share({ files: arquivos }); return; }
+      catch(e){ if(e.name === 'AbortError') return; }
+    }
+    // aparelho sem compartilhamento: baixa as duas para anexar no WhatsApp
+    arquivos.forEach(f => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(f);
+      a.download = f.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    });
+  };
+  // copiar uma página (para colar no WhatsApp Web); a área de transferência só aceita PNG
+  cardapio.querySelectorAll('[data-img]').forEach(b => b.onclick = async () => {
+    const rotulo = b.textContent;
+    try{
+      const png = new Promise((ok, erro) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth; c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          c.toBlob(x => x ? ok(x) : erro(new Error('png')), 'image/png');
+        };
+        img.onerror = erro;
+        img.src = IMAGENS[b.dataset.img];
+      });
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      b.textContent = '✅ Copiada!';
+    }catch(e){ console.error(e); b.textContent = 'Não deu para copiar'; }
+    setTimeout(() => b.textContent = rotulo, 1800);
+  });
+
+  document.getElementById('mp-abrir').onclick = () => { painel.style.display = 'flex'; carregar(); };
   painel.querySelector('header button').onclick = () => { painel.style.display = 'none'; };
 })();
