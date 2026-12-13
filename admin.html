@@ -1263,16 +1263,9 @@ const LABELS_CAPAS_FIXAS = {
   esfiha: '🔺 Esfihas', bebida: '🥤 Bebidas', combo: '🎉 Promoções'
 };
 
-// Cada tamanho de pizza ativo (M, G, GG, ou o que você tiver cadastrado em
-// "Tamanhos de Pizza") ganha sua própria foto de capa, com a chave
-// "pizza_<tamanho>" — assim dá pra ter uma foto diferente pra cada tamanho.
+// Pizzas têm uma capa só, igual às outras seções (chave "pizza").
 function getLabelsCapas(){
-  const labels = {};
-  TAMANHOS_PIZZA.filter(t => t.ativo).forEach(t => {
-    labels[`pizza_${t.chave}`] = `🍕 Pizza ${t.rotulo}`;
-  });
-  Object.assign(labels, LABELS_CAPAS_FIXAS);
-  return labels;
+  return { pizza: '🍕 Pizzas', ...LABELS_CAPAS_FIXAS };
 }
 
 let capasSecoes = {}; // categoria -> { categoria, imagem_url }
@@ -1296,13 +1289,18 @@ async function renderCapasGrid(){
 
   capasSecoes = {};
   (data || []).forEach(r => { capasSecoes[r.categoria] = r; });
+  // Enquanto não houver a capa única, mostra a mesma foto que o site está usando (a antiga da M).
+  if(!capasSecoes.pizza?.imagem_url){
+    const antiga = capasSecoes.pizza_M?.imagem_url ? capasSecoes.pizza_M
+      : (data || []).find(r => r.categoria.startsWith('pizza_') && r.imagem_url);
+    if(antiga) capasSecoes.pizza = { categoria:'pizza', imagem_url: antiga.imagem_url };
+  }
 
   const labelsCapas = getLabelsCapas();
   grade.innerHTML = `
     <div style="grid-column:1/-1; font-size:.82rem; opacity:.85; margin-bottom:4px; line-height:1.5;">
       Essas fotos aparecem no lugar dos emojis, nos cards de cada seção da página inicial do cardápio.
       Toque numa foto (ou no quadro vazio) pra enviar — a nova substitui a antiga na hora.
-      Cada tamanho de pizza ativo tem a própria foto.
     </div>
   ` + Object.keys(labelsCapas).map(cat => cardCapaHTML(cat, labelsCapas)).join('');
 }
