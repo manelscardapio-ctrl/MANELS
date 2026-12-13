@@ -656,26 +656,12 @@ body{background:#FAF6EE;}
 
   var NOMES = ['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
   function fmtH(t){ var m = paraMin(t); if(m === null) return ''; var mm = m % 60; return Math.floor(m/60) + 'h' + (mm ? String(mm).padStart(2,'0') : ''); }
-  function pintarHome(){
-    try{
-      // Capa do cartão "Pizzas": usa a foto de capa cadastrada no admin (pizza_<tamanho>)
-      var capa = document.getElementById('rd-foto-pizza');
-      if(capa){
-        var achou = null;
-        document.querySelectorAll('[data-categoria^="pizza_"]').forEach(function(el){ if(!achou && el.style.backgroundImage && el.classList.contains('tem-foto')) achou = el.style.backgroundImage; });
-        if(achou) capa.style.backgroundImage = achou;
-      }
-    }catch(e){ console.error(e); }
-  }
-  setInterval(pintarHome, 20000);
-
   // Chamada pelo site quando o cardápio terminou de carregar
   window.finalizarSplash = function(){
     if(finalizado || teste === 'carregando') return;
     finalizado = true;
     var espera = Math.max(0, TEMPO_MINIMO_MS - (Date.now() - t0));
     Promise.all([ buscarHorarios(), new Promise(function(r){ setTimeout(r, espera); }) ]).then(function(){
-      pintarHome();
       if(!lojaAberta()) mostrarFechado();   // a tela de fechado entra por baixo enquanto o carregamento some
       esconderSplash();
     });
@@ -725,7 +711,7 @@ body{background:#FAF6EE;}
   <h2 class="rd-titulo">O que vai pedir?</h2>
   <div class="atalhos" id="atalhos"></div>
   <div class="rd-cats">
-    <div class="rd-cat" onclick="openModal('pizzas')"><div class="rd-foto" id="rd-foto-pizza" role="img" aria-label="Pizzas" style="background-image:url(cat-pizzas.webp)"></div><div class="rd-in"><div class="rd-n">Pizzas <i>→</i></div><div class="rd-s">Monte a sua</div></div></div>
+    <div class="rd-cat" onclick="openModal('pizzas')"><div class="rd-foto" id="rd-foto-pizza" data-categoria="pizza" role="img" aria-label="Pizzas" style="background-image:url(cat-pizzas.webp)"></div><div class="rd-in"><div class="rd-n">Pizzas <i>→</i></div><div class="rd-s">Monte a sua</div></div></div>
     <div class="rd-cat" onclick="openModal('calzones')"><div class="rd-foto" data-categoria="calzone" role="img" aria-label="Calzones" style="background-image:url(cat-calzones.webp)"></div><div class="rd-in"><div class="rd-n">Calzones <i>→</i></div><div class="rd-s">Escolha o sabor</div></div></div>
     <div class="rd-cat" onclick="openModal('brotinho')"><div class="rd-foto" data-categoria="brotinho" role="img" aria-label="Brotinho" style="background-image:url(cat-brotinho.webp)"></div><div class="rd-in"><div class="rd-n">Brotinho <i>→</i></div><div class="rd-s">Um doce pra fechar</div></div></div>
     <div class="rd-cat" onclick="openModal('esfihas')"><div class="rd-foto" data-categoria="esfiha" role="img" aria-label="Esfihas" style="background-image:url(cat-esfihas.webp)"></div><div class="rd-in"><div class="rd-n">Esfihas <i>→</i></div><div class="rd-s">Monte seu combo</div></div></div>
@@ -2056,9 +2042,17 @@ async function aplicarCapasSecoes(){
   try{
     const { data, error } = await supabaseClient.from('secoes_capas').select('categoria, imagem_url');
     if(error || !data) return; // sem tabela ainda, ou erro de rede — mantém o visual padrão (emoji)
-    data.forEach(row => {
-      if(!row.imagem_url) return;
-      document.querySelectorAll(`[data-categoria="${row.categoria}"]`).forEach(el => {
+    // Pizzas têm uma capa só ("pizza"). Enquanto ela não for enviada, vale a antiga da M (ou a de outro tamanho).
+    const comFoto = data.filter(r => r.imagem_url);
+    const capaPizza = comFoto.find(r => r.categoria === 'pizza') || comFoto.find(r => r.categoria === 'pizza_M')
+      || comFoto.find(r => r.categoria.startsWith('pizza_'));
+    const capas = comFoto.filter(r => !r.categoria.startsWith('pizza'));
+    if(capaPizza) capas.push({ categoria:'pizza', imagem_url: capaPizza.imagem_url });
+    capas.forEach(row => {
+      const alvo = row.categoria === 'pizza'
+        ? '[data-categoria="pizza"], [data-categoria^="pizza_"]'
+        : `[data-categoria="${row.categoria}"]`;
+      document.querySelectorAll(alvo).forEach(el => {
         el.style.backgroundImage = `url('${row.imagem_url}')`;
         el.classList.add('tem-foto');
       });
